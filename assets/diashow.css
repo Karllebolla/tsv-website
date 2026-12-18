@@ -1,0 +1,165 @@
+/*
+ * TSV Website – Diashow für den Galerie-Block (Stil „Diashow“).
+ * Nur Anordnung. Farben, Schriften, Rundungen und Hintergrund kommen vom Theme
+ * und aus dem Zusätzlichen CSS (Abschnitt „Diashow (Plugin TSV Website)“).
+ *
+ * Alles steht in @media (scripting: enabled): Ohne JavaScript bleibt es eine
+ * normale Galerie. Mit JavaScript ist schon vor dem Skript nur das erste Foto zu
+ * sehen und der Platz für die Steuerung reserviert – die Seite springt nicht.
+ *
+ * Einstellbar im Zusätzlichen CSS (an .is-style-tsv-diashow):
+ *   --tsv-diashow-format        Seitenverhältnis der Fotos (Standard 4 / 3)
+ *   --tsv-diashow-einpassen     contain = ganzes Foto (Standard), cover = Rahmen füllen
+ *   --tsv-diashow-intervall     Wechselzeit, z. B. 6s (Standard 5s, mindestens 2s)
+ *   --tsv-diashow-hintergrund   Fläche hinter Fotos, die den Rahmen nicht füllen (Standard keine)
+ *   --tsv-diashow-rundung       Ecken der Fotos (Standard 0)
+ *   --tsv-diashow-text-farbe    Bildunterschrift (Standard wie der Text)
+ *   --tsv-diashow-text-groesse  Bildunterschrift (Standard wie der Text)
+ *   --tsv-diashow-akzent        aktiver Punkt (Standard wie der Text)
+ */
+
+@media (scripting: enabled) {
+
+	.wp-block-gallery.is-style-tsv-diashow {
+		display: grid !important;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 0 !important;
+		touch-action: pan-y;
+	}
+
+	/* Alle Fotos liegen übereinander, nur das aktive ist zu sehen. */
+	.wp-block-gallery.is-style-tsv-diashow > figure.wp-block-image {
+		grid-area: 1 / 1;
+		width: 100% !important;
+		max-width: none;
+		margin: 0 !important;
+		opacity: 0;
+		visibility: hidden;
+		transition: opacity 0.6s ease, visibility 0s linear 0.6s;
+	}
+
+	/* Bis das Skript läuft: das erste Foto */
+	.wp-block-gallery.is-style-tsv-diashow:not(.tsv-diashow--aktiv) > figure.wp-block-image:first-of-type,
+	.wp-block-gallery.is-style-tsv-diashow > figure.wp-block-image.tsv-diashow-folie--aktiv {
+		opacity: 1;
+		visibility: visible;
+		transition: opacity 0.6s ease, visibility 0s linear 0s;
+	}
+
+	.wp-block-gallery.is-style-tsv-diashow > figure.wp-block-image img {
+		flex: none !important;
+		width: 100% !important;
+		height: auto !important;
+		aspect-ratio: var(--tsv-diashow-format, 4 / 3) !important;
+		object-fit: var(--tsv-diashow-einpassen, contain) !important;
+		background: var(--tsv-diashow-hintergrund, none);
+		border-radius: var(--tsv-diashow-rundung, 0);
+	}
+
+	/* Bildunterschrift unter dem Foto statt darauf */
+	.wp-block-gallery.is-style-tsv-diashow > figure.wp-block-image::before {
+		content: none;
+		display: none;
+	}
+
+	.wp-block-gallery.is-style-tsv-diashow > figure.wp-block-image figcaption {
+		position: static;
+		max-height: none;
+		overflow: visible;
+		padding: 0.5em 0 0;
+		background: none;
+		color: var(--tsv-diashow-text-farbe, inherit);
+		text-shadow: none;
+		font-size: var(--tsv-diashow-text-groesse, inherit);
+		text-align: center;
+		will-change: auto;
+	}
+
+	/* Steuerung unter dem Foto; bis das Skript läuft, ist ihr Platz frei. */
+	.wp-block-gallery.is-style-tsv-diashow > .tsv-diashow-steuerung,
+	.wp-block-gallery.is-style-tsv-diashow:not(.tsv-diashow--aktiv)::after {
+		grid-area: 2 / 1;
+		margin-top: 0.5rem;
+	}
+
+	.wp-block-gallery.is-style-tsv-diashow:not(.tsv-diashow--aktiv)::after {
+		content: "";
+		height: 44px;
+	}
+
+	.wp-block-gallery.is-style-tsv-diashow > figcaption {
+		grid-area: 3 / 1;
+	}
+
+	.tsv-diashow-steuerung {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: center;
+		gap: 0.25rem;
+	}
+
+	.tsv-diashow-steuerung button {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		min-width: 44px;
+		min-height: 44px;
+		margin: 0;
+		padding: 0;
+		border: 0;
+		background: none;
+		color: inherit;
+		font: inherit;
+		cursor: pointer;
+		-webkit-appearance: none;
+		appearance: none;
+	}
+
+	.tsv-diashow-steuerung svg {
+		width: 22px;
+		height: 22px;
+	}
+
+	.tsv-diashow-steuerung .tsv-diashow-punkte {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+	}
+
+	.tsv-diashow-steuerung .tsv-diashow-punkt {
+		min-width: 26px;
+	}
+
+	.tsv-diashow-steuerung .tsv-diashow-punkt::before {
+		content: "";
+		width: 10px;
+		height: 10px;
+		box-sizing: border-box;
+		border: 2px solid currentColor;
+		border-radius: 50%;
+	}
+
+	.tsv-diashow-steuerung .tsv-diashow-punkt[aria-current="true"]::before {
+		border-color: var(--tsv-diashow-akzent, currentColor);
+		background: var(--tsv-diashow-akzent, currentColor);
+	}
+
+	.tsv-diashow-steuerung .tsv-diashow-ansage {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		margin: -1px;
+		padding: 0;
+		overflow: hidden;
+		clip: rect(0, 0, 0, 0);
+		white-space: nowrap;
+		border: 0;
+	}
+}
+
+@media (scripting: enabled) and (prefers-reduced-motion: reduce) {
+	.wp-block-gallery.is-style-tsv-diashow > figure.wp-block-image {
+		transition: none !important;
+	}
+}
